@@ -3,7 +3,7 @@
   var root = document.documentElement;
   var meta = {
     ar: { title: document.title, desc: document.querySelector('meta[name=description]').content },
-    en: { title: '3shri Developer | Apps, Games & Websites', desc: 'Independent developer in Egypt building websites, apps and games for clients. Message me on Telegram.' }
+    en: { title: root.getAttribute('data-title-en'), desc: root.getAttribute('data-desc-en') }
   };
   var alts = Array.prototype.map.call(document.querySelectorAll('[data-alt-en]'), function (el) {
     return { el: el, ar: el.alt, en: el.getAttribute('data-alt-en') };
@@ -19,7 +19,7 @@
 
   // Keep the reader on the same spot: remember how far into the current section they are.
   function toggle() {
-    var blocks = document.querySelectorAll('main > section, footer');
+    var blocks = document.querySelectorAll('main > section, main > article, footer');
     var current = null, ratio = 0;
     if (window.pageYOffset > 0) {
       for (var i = 0; i < blocks.length; i++) {
