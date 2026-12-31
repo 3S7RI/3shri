@@ -1,20 +1,29 @@
 (function () {
   'use strict';
   var root = document.documentElement;
+  var descEl = document.querySelector('meta[name=description]');
+  var ogTitle = document.querySelector('meta[property="og:title"]');
+  var ogDesc = document.querySelector('meta[property="og:description"]');
   var meta = {
-    ar: { title: document.title, desc: document.querySelector('meta[name=description]').content },
-    en: { title: root.getAttribute('data-title-en'), desc: root.getAttribute('data-desc-en') }
+    ar: { title: document.title, desc: descEl ? descEl.content : '' },
+    en: { title: root.getAttribute('data-title-en') || document.title, desc: root.getAttribute('data-desc-en') || (descEl ? descEl.content : '') }
   };
   var alts = Array.prototype.map.call(document.querySelectorAll('[data-alt-en]'), function (el) {
     return { el: el, ar: el.alt, en: el.getAttribute('data-alt-en') };
+  });
+  var labels = Array.prototype.map.call(document.querySelectorAll('[data-aria-label-en]'), function (el) {
+    return { el: el, ar: el.getAttribute('aria-label') || '', en: el.getAttribute('data-aria-label-en') };
   });
 
   function apply(lang) {
     root.lang = lang;
     root.dir = lang === 'ar' ? 'rtl' : 'ltr';
     document.title = meta[lang].title;
-    document.querySelector('meta[name=description]').content = meta[lang].desc;
+    if (descEl) descEl.content = meta[lang].desc;
+    if (ogTitle) ogTitle.content = meta[lang].title;
+    if (ogDesc) ogDesc.content = meta[lang].desc;
     alts.forEach(function (a) { a.el.alt = a[lang]; });
+    labels.forEach(function (l) { l.el.setAttribute('aria-label', l[lang]); });
   }
 
   // Keep the reader on the same spot: remember how far into the current section they are.
@@ -44,8 +53,10 @@
   });
 
   var year = new Date().getFullYear();
-  document.getElementById('year-en').textContent = year;
-  document.getElementById('year-ar').textContent = String(year).replace(/\d/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[d]; });
+  var yEn = document.getElementById('year-en');
+  var yAr = document.getElementById('year-ar');
+  if (yEn) yEn.textContent = year;
+  if (yAr) yAr.textContent = String(year).replace(/\d/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[d]; });
 
   // Entrance: only elements still below the screen are hidden, so nothing visible ever blinks.
   if (!('IntersectionObserver' in window) || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
